@@ -25,7 +25,7 @@ const mixColor = (r1, g1, b1, r2, g2, b2, a) => {
 }
 
 const colorGet = (value) => {
-  return mixColor(70, 44, 212, 237, 178, 83, value);
+  return mixColor(62, 28, 235, 237, 178, 83, value);
 }
 
 const resetFg = "\x1b[39m";
