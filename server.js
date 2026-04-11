@@ -1,4 +1,5 @@
-// Defines:
+const QRCode = require('qrcode-generator');
+
 const testArray = [
   [0, 0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9],
   [0.1, 0.2, 0.3, 0.4, 0.5, 0.6, 0.7, 0.8, 0.9, 1],
@@ -44,6 +45,46 @@ const heatmap = [
   [0.27,0.29,0.31,0.33,0.35,0.37,0.39,0.41,0.43,0.45,0.47,0.49,0.51,0.53,0.55,0.57,0.59,0.61,0.63,0.65,0.67,0.69,0.71,0.73,0.75,0.77,0.79,0.81,0.83,0.85,0.87,0.89,0.91,0.93,0.95,0.97,0.93,0.89,0.85,0.81,0.77,0.73,0.69,0.65,0.61,0.57,0.53,0.49],
 ];
 
+//Generating QR Code Array
+function generateQRArray(data) {
+  const typeNumber = 3;
+  const errorCorrectionLevel = 'M'; // you can change (L, M, Q, H)
+
+  const qr = QRCode(typeNumber, errorCorrectionLevel);
+  qr.addData(data);
+  qr.make();
+
+  const size = qr.getModuleCount();
+  const result = [];
+
+  for (let row = 0; row < size; row++) {
+    const rowArray = [];
+
+    for (let col = 0; col < size; col++) {
+      const isBlack = qr.isDark(row, col);
+      rowArray.push(isBlack ? 0 : 1);
+    }
+    result.push(rowArray);
+  }
+  return result;
+}
+
+function qrPrettify(qrArray) {
+  let rowLength = qrArray[0].length;
+  qrArray.forEach(row => {
+    row.unshift(1);
+    rowLength = row.push(1);
+  });
+  const blankRow = Array(rowLength).fill(1);
+  qrArray.unshift(blankRow);
+  qrArray.push(blankRow);
+  return qrArray;
+}
+
+const qrArray = generateQRArray("https://example.com");
+const prettyQRArray = qrPrettify(qrArray);
+
+//Rendering to Console
 const mix = (x, y, a) => x * (1 - a) + y * a;
 
 const mixColor = (r1, g1, b1, r2, g2, b2, a) => {
@@ -55,7 +96,7 @@ const mixColor = (r1, g1, b1, r2, g2, b2, a) => {
 }
 
 const colorGet = (value) => {
-  return mixColor(62, 28, 235, 237, 178, 83, value);
+  return mixColor(0, 0, 0, 255, 255, 255, value);
 }
 
 const resetFg = "\x1b[39m";
@@ -141,7 +182,5 @@ function dataScaleRender(length, spacer){
 
 }
 
-textureRender(heatmap, spacer);
-console.log("");
-dataScaleRender(48, spacer);
+textureRender(prettyQRArray, spacer);
 console.log("");
