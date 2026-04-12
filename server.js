@@ -183,4 +183,3 @@ function dataScaleRender(length, spacer){
 }
 
 textureRender(prettyQRArray, spacer);
-console.log("");
